@@ -1,5 +1,6 @@
 import '@/styles/globals.css';
 
+import "antd/dist/reset.css";
 import type { Metadata } from 'next';
 import NextTopLoader from 'nextjs-toploader';
 import type { FC, PropsWithChildren } from 'react';
