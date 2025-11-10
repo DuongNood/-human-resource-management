@@ -40,14 +40,14 @@ export default function CreateEmployee() {
           </div>
           <CardTitle className="">
             <h2 className="text-2xl font-bold">Thêm Nhân Viên Mới</h2>
-            <p className="font-medium">Điền đầy đủ thông tin để thêm nhân viên mới vào hệ thống</p>
+            <p className="font-medium text-muted-foreground">Điền đầy đủ thông tin để thêm nhân viên mới vào hệ thống</p>
           </CardTitle>
         </CardHeader>
       </Card>
       <Card>
         <CardHeader>
           <h2 className="text-xl font-bold">Thông tin nhân viên</h2>
-          <span>Các trường đánh dấu (*) là bắt buộc</span>
+          <span className="text-muted-foreground">Các trường đánh dấu (*) là bắt buộc</span>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -99,7 +99,7 @@ export default function CreateEmployee() {
                       onChange={handleChange}
                       className="w-full border border-gray-300 rounded-lg py-2 px-3 focus:ring-2 focus:ring-green-400 focus:outline-none bg-white"
                     >
-                      <option value="">
+                      <option value="" >
                         Chọn {field.label.replace("*", "").toLowerCase()}
                       </option>
                       {field.options.map((option) => (

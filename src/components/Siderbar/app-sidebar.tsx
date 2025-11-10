@@ -8,26 +8,21 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 
-export default function AdminSidebar({
+const AdminSidebar =({
   collapsed,
   setCollapsed,
 }: {
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
-}) {
+}) => {
   const menuItems = [
     { key: "1", label: "Dashboard", href: "/admin", icon: <DashboardOutlined /> },
     { key: "2", label: "Nhân Viên", href: "/admin/employee", icon: <UserOutlined /> },
     { key: "3", label: "Chấm Công", href: "/admin/attendance", icon: <CheckSquareOutlined /> },
-    { key: "5", label: "Cài Đặt", href: "/admin/settings", icon: <SettingOutlined /> },
   ];
 
   return (
-    <div
-      className={`bg-gray-800 text-white h-screen transition-all duration-300 ${
-        collapsed ? "w-20" : "w-64"
-      } flex flex-col`}
-    >
+    <div className={`fixed top-0 left-0 h-screen bg-gray-800 text-white transition-all duration-300 ${collapsed ? "w-20" : "w-64"}`}>
       <div
         className="flex items-center justify-center h-16 font-bold text-lg cursor-pointer"
         onClick={() => setCollapsed(!collapsed)}
@@ -50,3 +45,5 @@ export default function AdminSidebar({
     </div>
   );
 }
+
+export default AdminSidebar;

@@ -8,13 +8,13 @@ import {
   LineChartOutlined,
 } from "@ant-design/icons";
 
-export default function AdminSidebar({
+const AdminSidebar = ({
   collapsed,
   setCollapsed,
 }: {
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
-}) {
+}) => {
   const menuItems = [
     { key: "1", label: "Check-in/Check-out", href: "/employee", icon: <ScheduleOutlined /> },
     { key: "2", label: "Lịch sử chấm công", href: "/employee/history", icon: <HistoryOutlined /> },
@@ -24,7 +24,7 @@ export default function AdminSidebar({
 
   return (
     <div
-      className={`bg-gray-800 text-white h-screen transition-all duration-300 ${
+      className={`fixed top-0 left-0 bg-gray-800 text-white h-screen transition-all duration-300 ${
         collapsed ? "w-20" : "w-64"
       } flex flex-col`}
     >
@@ -50,3 +50,5 @@ export default function AdminSidebar({
     </div>
   );
 }
+
+export default AdminSidebar;

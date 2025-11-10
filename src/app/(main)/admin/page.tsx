@@ -26,8 +26,8 @@ export default function AdminPage() {
     return acc;
   }, {});
 
-  if(isLoading){
-    return <Loading/>;
+  if (isLoading) {
+    return <Loading />;
   }
   const renderStatsCards = stats.map((item) => {
     let value;
@@ -75,70 +75,76 @@ export default function AdminPage() {
     return <div>Loading...</div>;
   }
   return (
-    <div className="flex min-h-screen">
+    <div className="h-screen flex overflow-hidden">
       {/* Sidebar */}
       <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
       {/* Nội dung bên phải */}
-      <div className="flex-1 bg-gray-100">
+      <div
+        className={`flex flex-col flex-1 transition-all duration-300 ${collapsed ? "ml-20" : "ml-64"
+          }`}
+      >
         {/* Header */}
         <HeaderNavBar onToggleSidebar={() => setCollapsed(!collapsed)} />
 
         {/* Nội dung chính */}
-        <main className="p-6 space-y-8">
-          <div className="rounded-lg">
-            <h2 className="text-2xl font-bold mb-2">Dashboard</h2>
-            <p className="text-gray-600">Tổng quan hệ thống quản lý nhân viên</p>
-          </div>
+        <main className="flex-1 overflow-y-auto mt-16 p-4 bg-gray-100">
+          <main className="p-6 space-y-8">
+            <div className="rounded-lg">
+              <h2 className="text-2xl font-bold mb-2">Dashboard</h2>
+              <p className="text-gray-600">Tổng quan hệ thống quản lý nhân viên</p>
+            </div>
 
-          {/* Thống kê nhanh */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {renderStatsCards}
-          </div>
+            {/* Thống kê nhanh */}
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {renderStatsCards}
+            </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* Tổng số nhân viên theo phòng ban */}
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle>Phân Bố Theo Phòng Ban</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
-                  {Object.entries(departmentCounts).map(([dept, count]) => (
-                    <div key={dept} className="flex items-center justify-between">
-                      <span className="text-sm font-medium">{dept}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold w-8 text-right">{count}</span>
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Tổng số nhân viên theo phòng ban */}
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle>Phân Bố Theo Phòng Ban</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
+                    {Object.entries(departmentCounts).map(([dept, count]) => (
+                      <div key={dept} className="flex items-center justify-between">
+                        <span className="text-sm font-medium">{dept}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold w-8 text-right">{count}</span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
 
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle>Ngày nhân viên tham gia</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
-                  {employees?.map((emp: any) => (
-                    <div key={emp.id} className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium">{emp.name}</p>
-                        <p className="text-xs text-muted-foreground">{emp.position}</p>
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle>Ngày nhân viên tham gia</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
+                    {employees?.map((emp: any) => (
+                      <div key={emp.id} className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium">{emp.name}</p>
+                          <p className="text-xs text-muted-foreground">{emp.position}</p>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(emp.joinDate).toLocaleDateString("vi-VN")}
+                        </span>
                       </div>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(emp.joinDate).toLocaleDateString("vi-VN")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </main>
         </main>
       </div>
     </div>
+
   );
 }

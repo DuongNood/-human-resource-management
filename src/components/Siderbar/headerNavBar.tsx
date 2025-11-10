@@ -7,11 +7,11 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
   const router = useRouter();
   const handleLogout = () => {
     localStorage.removeItem("userRole");
-    window.location.href = "/"; // điều hướng về trang chủ
+    window.location.href = "/"; 
   };
 
   return (
-    <header className=" flex items-center justify-between bg-white border-b h-16 px-6 shadow-sm">
+    <header className="fixed top-0 right-0 left-0 h-16 bg-white shadow flex items-center justify-between px-6 z-50">
       {/* Nút thu gọn sidebar */}
       <button
         onClick={onToggleSidebar}

@@ -1,6 +1,6 @@
 import { HistoryOutlined,FallOutlined,CalendarOutlined,InfoCircleOutlined } from "@ant-design/icons";
 
-export const stats = [
+export const statValues  = [
     {
       title: "Tổng Giờ Làm Việc",
       value: "28.92 Giờ",

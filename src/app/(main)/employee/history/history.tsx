@@ -1,5 +1,6 @@
-import { Card, CardContent, CardHeader } from "@/components/Common/Card/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/Common/Card/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Common/Tabs/Tabs";
+import { mockAttendance } from "@/components/__mocks__/employeeData"
 
 
 
@@ -34,7 +35,19 @@ export default function History() {
           <p className="text-muted-foreground">Hiển thị N bài ghi</p>
         </CardHeader>
         <CardContent>
-          x
+          {mockAttendance.map((att) => (
+            <div className="border rounded-lg p-4 mb-4 flex justify-between items-center">
+              <div className="grid grid-rows gap-2">
+                <div className="font-bold">{att.date}</div>
+                <div className="text-muted-foreground text-xs">Check-in: {att.checkIn} - Check-out: {att.checkOut}</div>
+                <div className="font-bold">Giờ làm việc: {att.workHours}Giờ</div>
+              </div>
+              <div className={`rounded-lg ${att.status ?"bg-green-300" : "bg-red-300"} p-3 `} >
+                  {att.status ? "Đúng giờ" :"Trễ"}
+              </div>
+            </div>
+          ))}
+
         </CardContent>
       </Card>
     </main>

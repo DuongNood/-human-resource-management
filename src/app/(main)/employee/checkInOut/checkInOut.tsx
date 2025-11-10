@@ -13,6 +13,7 @@ import { mockTimesheet } from "@/components/__mocks__/employeeData";
 export default function CheckInOut() {
   const [currentTime, setCurrentTime] = useState<string>("");
   const [currentDate, setCurrentDate] = useState<string>("");
+  const [preview, setPreview] = useState< string | null >(null)
 
   const id = 1;
 
@@ -37,6 +38,14 @@ export default function CheckInOut() {
 
     return () => clearInterval(timer);
   }, []);
+
+  const handleFileChane = (e: React.ChangeEvent<HTMLInputElement>)=>{
+    const file = e.target.files?.[0]
+    if(file){
+      const imageUrl = URL.createObjectURL(file)
+      setPreview(imageUrl);
+    }
+  }
 
   const totalWorkHours = () => {
    const total = mockTimesheet
@@ -94,8 +103,11 @@ export default function CheckInOut() {
           <h2 className="text-2xl font-bold mb-4 text-center">Chưa check-in hôm nay</h2>
           <form className="flex flex-col gap-2 w-1/3">
             <h2 className="font-bold">Chụp ảnh Check-in</h2>
-            <Input type="file" className="border border-gray-300 rounded-md p-2 " >
+            <Input type="file" accept="image/" onChange={handleFileChane} className="border border-gray-300 rounded-md p-2 ">
             </Input>
+            {preview &&(
+              <div className="mt-3"><img src={preview} alt="Preview" className="rounded-lg shadow-md object-contain"/></div>
+            )}
             <button className="bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all px-4 py-2 mt-4">
               <LoginOutlined />
               Check-in

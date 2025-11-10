@@ -1,26 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import Attendance from "./attendance";
 import AdminSidebar from "@/components/Siderbar/app-sidebar";
 import HeaderNavBar from "@/components/Siderbar/headerNavBar";
-import Attendance from "@/app/(main)/admin/attendance/attendance";
+import { useState } from "react";
 
-export default function AdminPage() {
+const AdminPage = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar */}
+    <div className="h-screen flex overflow-hidden">
+      {/* Sidebar cố định bên trái */}
       <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
-      {/* Phần nội dung bên phải */}
-      <div className="flex-1 bg-gray-100">
-        {/* Header Navbar */}
+      {/* Phần bên phải gồm header + content */}
+      <div
+        className={`flex flex-col flex-1 transition-all duration-300 ${
+          collapsed ? "ml-20" : "ml-64"
+        }`}
+      >
+        {/* Header cố định trên cùng */}
         <HeaderNavBar onToggleSidebar={() => setCollapsed(!collapsed)} />
 
-        {/* Nội dung chính */}
-        <Attendance/>
+        {/* Content chỉ phần này cuộn được */}
+        <main className="flex-1 overflow-y-auto mt-16 p-4 bg-gray-100">
+          <Attendance/>
+        </main>
       </div>
     </div>
   );
 }
+export default AdminPage;

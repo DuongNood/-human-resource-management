@@ -8,22 +8,24 @@ import { useState } from "react";
 
 export default function AdminPage() {
   const [collapsed, setCollapsed] = useState(false);
-  return(
-    <div className="flex min-h-screen">
-          {/* Sidebar */}
-          <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-    
-          {/* Phần nội dung bên phải */}
-          <div className="flex-1 bg-gray-100">
-            {/* Header Navbar */}
-            <HeaderNavBar onToggleSidebar={() => setCollapsed(!collapsed)} />
-    
-            {/* Nội dung chính */}
-             <Employee />
-          </div>
-    </div>
+  return (
+    <div className="h-screen flex overflow-hidden">
+      {/* Sidebar cố định bên trái */}
+      <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
-  )
-  
- 
+      {/* Phần bên phải gồm header + content */}
+      <div
+        className={`flex flex-col flex-1 transition-all duration-300 ${collapsed ? "ml-20" : "ml-64"
+          }`}
+      >
+        {/* Header cố định trên cùng */}
+        <HeaderNavBar onToggleSidebar={() => setCollapsed(!collapsed)} />
+
+        {/* Content chỉ phần này cuộn được */}
+        <main className="flex-1 overflow-y-auto mt-16 p-4 bg-gray-100">
+          <Employee />
+        </main>
+      </div>
+    </div>
+  );
 }
