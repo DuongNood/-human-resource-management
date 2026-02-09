@@ -1,194 +1,226 @@
-"use client";
+'use client';
 
+import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/Common/Card/card';
+import Loading from '@/components/Common/Loading/loading';
+import { Input } from '@/components/Common/Input/input';
+import { useEditEmployee } from '../useEdit';
 import {
-  ArrowLeftOutlined,
-  UserAddOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
-import { useParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/Common/Card/card";
-import { formUser, formPosition } from "./constants";
-import { Input } from "@/components/Common/Input/Input";
-import { useState, useEffect } from "react";
-import { useEditEmployee } from "./useEdit";
-import Loading from "@/components/Common/Loading/loading";
+  EmployeeValidation,
+  type EmployeeValidationType,
+} from '@/validations/EmployeeValidation';
+import { formPosition, formUser } from '../constants';
 
 export default function EditEmployee() {
   const router = useRouter();
-  const { id } = useParams(); // Lấy id từ URL, ví dụ /admin/editEmployee/1
+  const { id } = useParams<{ id: string }>();
   const { editEmployee, getEmployeeById } = useEditEmployee();
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [formData, setFormData] = useState<any>({});
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<EmployeeValidationType>({
+    resolver: zodResolver(EmployeeValidation),
+    defaultValues: {
+      name: '',
+      email: '',
+      phone: '',
+      joinDate: '',
+      position: 'Nhân viên',
+      department: 'Kinh doanh',
+      status: 'true',
+    },
+  });
 
-  //  Lấy thông tin nhân viên khi vào trang
   useEffect(() => {
     const fetchEmployee = async () => {
+      if (!id) {
+        setIsLoading(false);
+        return;
+      }
       try {
-        const data = await getEmployeeById(id as string);
-        setFormData(data);
+        const data = await getEmployeeById(id);
+        if (data) {
+          const formattedData = {
+            name: data.name ?? '',
+            email: data.email ?? '',
+            phone: String(data.phone ?? ''),
+            joinDate: data.joinDate
+              ? new Date(data.joinDate).toISOString().split('T')[0]
+              : '',
+            position: (data.position as EmployeeValidationType['position']) ?? 'Nhân viên',
+            department: (data.department as EmployeeValidationType['department']) ?? 'Kinh doanh',
+            status: data.status === true || data.status === 'true' ? 'true' : 'false',
+          };
+          reset(formattedData);
+        }
       } catch (error) {
-        console.error("Lỗi khi lấy dữ liệu nhân viên:", error);
+        console.error('Lỗi khi lấy dữ liệu nhân viên:', error);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
-    if (id) fetchEmployee();
-  }, [id]);
+    fetchEmployee();
+  }, [id, getEmployeeById, reset]);
 
-  //  Cập nhật giá trị form
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev: any) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  //  Gửi form để cập nhật
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
+  const onSubmit = async (data: EmployeeValidationType) => {
+    if (!id) return;
     try {
-      await editEmployee(id as string, formData);
-      router.push("/admin/employee");
+      await editEmployee(id, data);
+      router.push('/admin/employee');
     } catch (error) {
-      console.error("Lỗi khi cập nhật nhân viên:", error);
-    } finally {
-      setSubmitting(false);
+      console.error('Lỗi khi cập nhật nhân viên:', error);
     }
   };
 
-  //  Khi đang tải dữ liệu
-  if (loading) {
-    return <Loading/>; 
-  }
-
   return (
-    <main className="p-6 space-y-8">
-      {/* Nút quay lại */}
+    <main className="mx-auto max-w-4xl space-y-8 px-6">
       <button
+        type="button"
         onClick={() => router.back()}
-        className="flex items-center gap-2 hover:bg-blue-100 px-3 py-2 rounded-md transition-all"
+        className="flex items-center gap-2 text-gray-600 transition-colors hover:text-emerald-600"
       >
-        <ArrowLeftOutlined /> Quay lại danh sách
+        <ArrowLeftIcon className="h-5 w-5" />
+        Quay lại danh sách
       </button>
 
-      {/* Header */}
-      <Card className="bg-green-50 border border-green-300 shadow-sm">
-        <CardHeader>
-          <div className="bg-green-400 rounded-lg p-3 w-14 h-14 flex items-center justify-center mb-3">
-            <UserAddOutlined className="text-white text-2xl" />
+      <Card className="overflow-hidden border-0 bg-gradient-to-br from-emerald-50 to-teal-50 shadow-lg shadow-gray-200/50">
+        <CardHeader className="border-b border-emerald-200/50">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/25">
+              <PencilSquareIcon className="h-7 w-7 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-bold text-gray-900">
+                Chỉnh sửa nhân viên
+              </CardTitle>
+              <p className="text-gray-600">
+                Cập nhật thông tin nhân viên trong hệ thống
+              </p>
+            </div>
           </div>
-          <CardTitle>
-            <h2 className="text-2xl font-bold">Chỉnh sửa nhân viên</h2>
-            <p className="font-medium text-gray-700">
-              Cập nhật thông tin nhân viên trong hệ thống
-            </p>
-          </CardTitle>
         </CardHeader>
       </Card>
 
-      {/* Form chỉnh sửa */}
-      <Card>
-        <CardHeader>
+      <Card className="overflow-hidden border-0 shadow-lg shadow-gray-200/50">
+        <CardHeader className="border-b border-gray-100">
           <h2 className="text-xl font-bold">Thông tin nhân viên</h2>
-          <span className="text-gray-500">
+          <p className="text-sm text-gray-500">
             Các trường đánh dấu (*) là bắt buộc
-          </span>
+          </p>
         </CardHeader>
-
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Thông tin cá nhân */}
-            <section>
-              <h3 className="text-lg font-semibold mb-4 text-gray-700">
-                Thông tin cá nhân
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {formUser.map((field) => (
-                  <div key={field.name} className="flex flex-col">
-                    <label className="text-sm font-medium text-gray-600 mb-2">
-                      {field.label}
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                        {field.icon}
-                      </span>
-                      <Input
-                        type={field.type}
-                        name={field.name}
-                        value={formData[field.name] || ""}
-                        onChange={handleChange}
-                        className="w-full border border-gray-300 rounded-lg py-2 pl-10 pr-3 focus:ring-2 focus:ring-green-400 focus:outline-none"
-                        placeholder={`Nhập ${field.label.toLowerCase()}`}
-                      />
+        <CardContent className="p-6">
+          {isLoading ? (
+            <Loading />
+          ) : (
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+              <div>
+                <h3 className="mb-4 text-lg font-semibold text-gray-800">
+                  Thông tin cá nhân
+                </h3>
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {formUser.map((field) => (
+                    <div key={field.name}>
+                      <label className="mb-2 block text-sm font-medium text-gray-700">
+                        {field.label}
+                      </label>
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                          {field.icon}
+                        </span>
+                        <Input
+                          type={field.type === 'Date' ? 'date' : field.type}
+                          {...register(field.name as keyof EmployeeValidationType)}
+                          className={`w-full rounded-xl border-gray-300 py-2.5 pl-10 pr-4 focus:border-emerald-500 focus:ring-emerald-500/20 ${
+                            errors[field.name as keyof EmployeeValidationType]
+                              ? 'border-red-500'
+                              : ''
+                          }`}
+                          placeholder={`Nhập ${field.label.toLowerCase().replace('*', '').trim()}`}
+                        />
+                      </div>
+                      {errors[field.name as keyof EmployeeValidationType] && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors[field.name as keyof EmployeeValidationType]?.message}
+                        </p>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </section>
 
-            {/* Thông tin công việc */}
-            <section>
-              <h3 className="text-lg font-semibold mb-4 text-gray-700">
-                Thông tin công việc
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {formPosition.map((field) => (
-                  <div key={field.name} className="flex flex-col">
-                    <label className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-2">
-                      <span className="text-gray-400 text-base">
-                        {field.icon}
-                      </span>
-                      {field.label}
-                    </label>
-                    <select
-                      name={field.name}
-                      value={formData[field.name] || ""}
-                      onChange={handleChange}
-                      className="w-full border border-gray-300 rounded-lg py-2 px-3 focus:ring-2 focus:ring-green-400 focus:outline-none bg-white"
-                    >
-                      <option value="">
-                        Chọn {field.label.replace("*", "").toLowerCase()}
-                      </option>
-                      {field.options.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
+              <div>
+                <h3 className="mb-4 text-lg font-semibold text-gray-800">
+                  Thông tin công việc
+                </h3>
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {formPosition.map((field) => (
+                    <div key={field.name}>
+                      <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                        <span className="text-gray-400">{field.icon}</span>
+                        {field.label}
+                      </label>
+                      <select
+                        {...register(field.name as keyof EmployeeValidationType)}
+                        className={`w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
+                          errors[field.name as keyof EmployeeValidationType]
+                            ? 'border-red-500'
+                            : ''
+                        }`}
+                      >
+                        <option value="">
+                          Chọn {field.label.replace('*', '').toLowerCase()}
                         </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
+                        {field.options.map((option) => (
+                          <option key={option} value={option}>
+                            {option === 'true'
+                              ? 'Đang hoạt động'
+                              : option === 'false'
+                                ? 'Tạm nghỉ'
+                                : option}
+                          </option>
+                        ))}
+                      </select>
+                      {errors[field.name as keyof EmployeeValidationType] && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors[field.name as keyof EmployeeValidationType]?.message}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </section>
 
-            {/* Buttons */}
-            <div className="grid gap-6 md:grid-cols-2 mt-4">
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`${
-                  submitting
-                    ? "bg-green-400 cursor-not-allowed"
-                    : "bg-green-500 hover:bg-green-600"
-                } text-white font-semibold py-2 px-6 rounded-lg transition-all`}
-              >
-                {submitting ? "Đang cập nhật..." : "Cập nhật nhân viên"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFormData({})}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition-all"
-              >
-                Nhập lại
-              </button>
-            </div>
-          </form>
+              <div className="flex gap-4 pt-4">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`rounded-xl px-6 py-2.5 font-semibold text-white shadow-lg transition-all disabled:opacity-60 ${
+                    isSubmitting
+                      ? 'cursor-not-allowed bg-gray-400'
+                      : 'bg-gradient-to-r from-emerald-500 to-teal-600 shadow-emerald-500/25 hover:shadow-emerald-500/40'
+                  }`}
+                >
+                  {isSubmitting ? 'Đang cập nhật...' : 'Cập nhật nhân viên'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.back()}
+                  className="rounded-xl border border-gray-300 px-6 py-2.5 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                >
+                  Hủy
+                </button>
+              </div>
+            </form>
+          )}
         </CardContent>
       </Card>
     </main>

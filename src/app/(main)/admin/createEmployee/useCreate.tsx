@@ -1,14 +1,20 @@
-import {apiCreate} from "../api";
+import { createEmployeeAction } from '../actions/employee';
+import { apiCreate } from '../api';
+import type { EmployeeValidationType } from '@/validations/EmployeeValidation';
 
-export const useCreateEmployee = () => {
-  const createEmployee = async (data: any) => {
-    try {
-      const response = await apiCreate(data);
-      return response;
+type CreateOptions = {
+  useServerAction?: boolean;
+};
+
+export const useCreateEmployee = (options?: CreateOptions) => {
+  const useServerAction = options?.useServerAction ?? false;
+
+  const createEmployee = async (data: EmployeeValidationType) => {
+    if (useServerAction) {
+      return createEmployeeAction(data);
     }
-    catch (error) {
-      throw error;
-    }
+    return apiCreate(data);
   };
+
   return { createEmployee };
-}
+};

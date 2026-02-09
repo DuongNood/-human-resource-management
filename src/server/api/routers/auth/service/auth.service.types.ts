@@ -5,6 +5,7 @@ import type { LoginInputType } from '../auth.input';
 export type AuthToken = JWT & {
   id: string;
   username: string;
+  role?: 'admin' | 'employee';
 };
 
 export type LoginArgs = {

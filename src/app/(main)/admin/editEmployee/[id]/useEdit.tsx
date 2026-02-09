@@ -1,25 +1,25 @@
-import { apiUpdate, apiGetById } from "../../api";
+import { updateEmployeeAction } from '../../actions/employee';
+import { apiGetById, apiUpdate } from '../../api';
+import type { EmployeeValidationType } from '@/validations/EmployeeValidation';
 
-export const useEditEmployee = () => {
-  const editEmployee = async (id: string, data: any) => {
-    try {
-      const response = await apiUpdate(id, data);
-      return response.data || response;
-    } catch (error) {
-      console.error("Lỗi khi cập nhật nhân viên:", error);
-      throw error;
+type EditOptions = {
+  useServerAction?: boolean;
+};
+
+export const useEditEmployee = (options?: EditOptions) => {
+  const useServerAction = options?.useServerAction ?? false;
+
+  const editEmployee = async (id: string, data: EmployeeValidationType) => {
+    if (useServerAction) {
+      return updateEmployeeAction(id, data);
     }
+    const response = await apiUpdate(id, data);
+    return response?.data ?? response;
   };
 
   const getEmployeeById = async (id: string) => {
-    try {
-      const response = await apiGetById(id);
-      const data = response.data || response;
-      return data;
-    } catch (error) {
-      console.error("Lỗi khi lấy nhân viên:", error);
-      throw error;
-    }
+    const response = await apiGetById(id);
+    return response?.data ?? response;
   };
 
   return { editEmployee, getEmployeeById };

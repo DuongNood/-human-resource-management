@@ -11,6 +11,7 @@ declare module 'next-auth' {
   interface User {
     id: string;
     username: string;
+    role?: 'admin' | 'employee';
   }
   /**
    * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
@@ -27,5 +28,6 @@ declare module 'next-auth/jwt' {
     /** User ID */
     id: string;
     username: string;
+    role?: 'admin' | 'employee';
   }
 }

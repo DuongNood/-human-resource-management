@@ -1,64 +1,96 @@
-import { ArrowLeftOutlined, UserAddOutlined, } from "@ant-design/icons";
-import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/Common/Card/card";
-import { formUser, formPosition } from "./constants";
-import { Input } from "@/components/Common/Input/Input";
-import { useState } from "react";
-import { useCreateEmployee } from "./useCreate";
+'use client';
 
+import { ArrowLeftIcon, UserPlusIcon } from '@heroicons/react/24/outline';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/Common/Card/card';
+import { Input } from '@/components/Common/Input/input';
+import { useCreateEmployee } from '@/app/(main)/admin/createEmployee/useCreate';
+import {
+  EmployeeValidation,
+  type EmployeeValidationType,
+} from '@/validations/EmployeeValidation';
+import { formPosition, formUser } from './constants';
 
 export default function CreateEmployee() {
   const router = useRouter();
   const { createEmployee } = useCreateEmployee();
-  const [formData, setFormData] = useState({});
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<EmployeeValidationType>({
+    resolver: zodResolver(EmployeeValidation),
+    defaultValues: {
+      name: '',
+      email: '',
+      phone: '',
+      joinDate: '',
+      position: 'Nhân viên',
+      department: 'Kinh doanh',
+      status: 'true',
+    },
+  });
+
+  const onSubmit = async (data: EmployeeValidationType) => {
     try {
-      await createEmployee(formData);
+      await createEmployee(data);
       router.push('/admin/employee');
     } catch (error) {
-      console.error("Error creating employee:", error);
+      console.error('Error creating employee:', error);
     }
   };
+
   return (
-    <main className="p-6 space-y-8">
-      <button onClick={() => router.back()} className="flex items-center gap-2 bg- hover:bg-blue-200 hover:shadow px-3 py-2 rounded-md transition-all">
-        <ArrowLeftOutlined /> Quay lại danh sách
+    <main className="mx-auto max-w-4xl space-y-8 px-6">
+      <button
+        type="button"
+        onClick={() => router.back()}
+        className="flex items-center gap-2 text-gray-600 transition-colors hover:text-emerald-600"
+      >
+        <ArrowLeftIcon className="h-5 w-5" />
+        Quay lại danh sách
       </button>
 
-      <Card className="bg-green-50 border border-green-300 shadow-sm">
-        <CardHeader>
-          <div className="bg-green-200 rounded-lg p-3 w-14 h-14 flex items-center justify-center mb-3">
-            <UserAddOutlined className="text-white text-2xl" />
+      <Card className="overflow-hidden border-0 bg-gradient-to-br from-emerald-50 to-teal-50 shadow-lg shadow-gray-200/50">
+        <CardHeader className="border-b border-emerald-200/50">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/25">
+              <UserPlusIcon className="h-7 w-7 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-bold text-gray-900">
+                Thêm Nhân Viên Mới
+              </CardTitle>
+              <p className="text-gray-600">
+                Điền đầy đủ thông tin để thêm nhân viên mới vào hệ thống
+              </p>
+            </div>
           </div>
-          <CardTitle className="">
-            <h2 className="text-2xl font-bold">Thêm Nhân Viên Mới</h2>
-            <p className="font-medium text-muted-foreground">Điền đầy đủ thông tin để thêm nhân viên mới vào hệ thống</p>
-          </CardTitle>
         </CardHeader>
       </Card>
-      <Card>
-        <CardHeader>
+
+      <Card className="overflow-hidden border-0 shadow-lg shadow-gray-200/50">
+        <CardHeader className="border-b border-gray-100">
           <h2 className="text-xl font-bold">Thông tin nhân viên</h2>
-          <span className="text-muted-foreground">Các trường đánh dấu (*) là bắt buộc</span>
+          <p className="text-sm text-gray-500">
+            Các trường đánh dấu (*) là bắt buộc
+          </p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <CardContent className="p-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             <div>
-              <h2 className="text-lg font-semibold mb-4 text-gray-700">
+              <h3 className="mb-4 text-lg font-semibold text-gray-800">
                 Thông tin cá nhân
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              </h3>
+              <div className="grid gap-6 sm:grid-cols-2">
                 {formUser.map((field) => (
-                  <div key={field.name} className="flex flex-col">
-                    <label className="text-sm font-medium text-gray-600 mb-2">
+                  <div key={field.name}>
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
                       {field.label}
                     </label>
                     <div className="relative">
@@ -66,61 +98,91 @@ export default function CreateEmployee() {
                         {field.icon}
                       </span>
                       <Input
-                        type={field.type}
-                        name={field.name}
-                        value={formData[field.name] || ""}
-                        onChange={handleChange}
-                        className="w-full border border-gray-300 rounded-lg py-2 pl-10 pr-3 focus:ring-2 focus:ring-green-400 focus:outline-none"
-                        placeholder={`Nhập ${field.label.toLowerCase()}`}
-                      ></Input>
+                        type={field.type === 'Date' ? 'date' : field.type}
+                        {...register(field.name as keyof EmployeeValidationType)}
+                        className={`w-full rounded-xl border-gray-300 py-2.5 pl-10 pr-4 focus:border-emerald-500 focus:ring-emerald-500/20 ${
+                          errors[field.name as keyof EmployeeValidationType]
+                            ? 'border-red-500'
+                            : ''
+                        }`}
+                        placeholder={`Nhập ${field.label.toLowerCase().replace('*', '').trim()}`}
+                      />
                     </div>
+                    {errors[field.name as keyof EmployeeValidationType] && (
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors[field.name as keyof EmployeeValidationType]?.message}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
-            <div>
-              <h2 className="text-lg font-semibold mb-4 text-gray-700">
-                Thông tin công việc
-              </h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 className="mb-4 text-lg font-semibold text-gray-800">
+                Thông tin công việc
+              </h3>
+              <div className="grid gap-6 sm:grid-cols-2">
                 {formPosition.map((field) => (
-                  <div key={field.name} className="flex flex-col">
-                    {/* Label + icon cạnh nhau */}
-                    <label className="flex items-center gap-2 text-sm font-medium text-gray-600 mb-2">
-                      <span className="text-gray-400 text-base">{field.icon}</span>
+                  <div key={field.name}>
+                    <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                      <span className="text-gray-400">{field.icon}</span>
                       {field.label}
                     </label>
-
-                    {/* Select box */}
                     <select
-                      name={field.name}
-                      value={formData[field.name]|| ""}
-                      onChange={handleChange}
-                      className="w-full border border-gray-300 rounded-lg py-2 px-3 focus:ring-2 focus:ring-green-400 focus:outline-none bg-white"
+                      {...register(field.name as keyof EmployeeValidationType)}
+                      className={`w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
+                        errors[field.name as keyof EmployeeValidationType]
+                          ? 'border-red-500'
+                          : ''
+                      }`}
                     >
-                      <option value="" >
-                        Chọn {field.label.replace("*", "").toLowerCase()}
+                      <option value="">
+                        Chọn {field.label.replace('*', '').toLowerCase()}
                       </option>
                       {field.options.map((option) => (
                         <option key={option} value={option}>
-                          {option}
+                          {option === 'true'
+                            ? 'Đang hoạt động'
+                            : option === 'false'
+                              ? 'Tạm nghỉ'
+                              : option}
                         </option>
                       ))}
                     </select>
+                    {errors[field.name as keyof EmployeeValidationType] && (
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors[field.name as keyof EmployeeValidationType]?.message}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 mt-4">
+            <div className="flex gap-4 pt-4">
               <button
                 type="submit"
-                className="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-6 rounded-lg transition-all"
+                disabled={isSubmitting}
+                className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-2.5 font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all hover:shadow-emerald-500/40 disabled:opacity-60"
               >
-                Thêm nhân viên
+                {isSubmitting ? 'Đang thêm...' : 'Thêm nhân viên'}
               </button>
-              <button className="bg-green-200 hover:bg-green-400 text-white font-semibold py-2 px-6 rounded-lg transition-all">
+              <button
+                type="button"
+                onClick={() =>
+                  reset({
+                    name: '',
+                    email: '',
+                    phone: '',
+                    joinDate: '',
+                    position: 'Nhân viên',
+                    department: 'Kinh doanh',
+                    status: 'true',
+                  })
+                }
+                className="rounded-xl border border-gray-300 px-6 py-2.5 font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              >
                 Nhập lại
               </button>
             </div>
@@ -128,5 +190,5 @@ export default function CreateEmployee() {
         </CardContent>
       </Card>
     </main>
-  )
+  );
 }

@@ -3,37 +3,30 @@ import { expect, test } from '@playwright/test';
 const targetUrl = process.env.ENVIRONMENT_URL || process.env.PRODUCTION_URL;
 
 if (!targetUrl) {
-  throw new Error('Please set the ENVIRONMENT_URL or PRODUCTION_URL environment variable');
+  throw new Error(
+    'Please set the ENVIRONMENT_URL or PRODUCTION_URL environment variable'
+  );
 }
 
 test.describe('Sanity', () => {
-  test.describe('Static pages', () => {
-    test('should display the homepage', async ({ page }) => {
+  test.describe('HRM Application', () => {
+    test('should display the home page', async ({ page }) => {
       await page.goto(targetUrl);
 
-      await expect(page.getByText('Welcome to our Home page')).toBeVisible();
+      await expect(page.getByText('Hệ thống Quản lý Nhân viên')).toBeVisible();
+      await expect(page.getByText('Quản trị viên')).toBeVisible();
+      await expect(page.getByText('Nhân viên')).toBeVisible();
     });
 
-    test('should navigate to the about page', async ({ page }) => {
+    test('should have working navigation to login pages', async ({ page }) => {
       await page.goto(targetUrl);
 
-      await page.getByRole('link', { name: 'About' }).click();
-      await expect(page).toHaveURL(/about$/);
+      await page.getByText('Quản trị viên').first().click();
+      await expect(page).toHaveURL(/adminLogin/);
 
-      await expect(page.getByText('Welcome to our About page', { exact: false })).toBeVisible();
-    });
-
-    test('should navigate to the portfolio page', async ({ page }) => {
       await page.goto(targetUrl);
-
-      await page.getByRole('link', { name: 'Portfolio' }).click();
-      await expect(page).toHaveURL(/portfolio$/);
-
-      await expect(
-        page.locator('main').getByRole('link', {
-          name: /^Portfolio/,
-        })
-      ).toHaveCount(6);
+      await page.getByText('Nhân viên').first().click();
+      await expect(page).toHaveURL(/employeeLogin/);
     });
   });
 });

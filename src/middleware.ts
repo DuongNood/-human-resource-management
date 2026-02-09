@@ -3,23 +3,45 @@ import { type NextRequestWithAuth, withAuth } from 'next-auth/middleware';
 
 import { createRouteMatcher } from './utils/routeMatcher';
 
-const isProtectedRoute = createRouteMatcher(['/dashboard(.*)', '/:locale/dashboard(.*)']);
+// Chỉ bảo vệ /admin và /admin/xxx, KHÔNG bảo vệ /adminLogin
+const isAdminRoute = createRouteMatcher(['/admin', '/admin/(.*)']);
+// Chỉ bảo vệ /employee và /employee/xxx, KHÔNG bảo vệ /employeeLogin
+const isEmployeeRoute = createRouteMatcher(['/employee', '/employee/(.*)']);
+const isProtectedRoute = createRouteMatcher([
+  '/admin',
+  '/admin/(.*)',
+  '/employee',
+  '/employee/(.*)',
+]);
 
 const authMiddleware = withAuth(
-  // Note that this callback is only invoked if
-  // the `authorized` callback has returned `true`
-  // and not for pages listed in `pages`.
-  function onSuccess(_req) {
-    // you can get a token from the request object(req.nextauth.token) and do something with it
-    // In here, do any kind of logging or tracking here or redirect to a custom URL
+  function onSuccess(req: NextRequestWithAuth) {
+    if (!isProtectedRoute(req)) return NextResponse.next();
+
+    const token = req.nextauth.token;
+    const pathname = req.nextUrl.pathname;
+
+    // Check role-based access
+    if (isAdminRoute(req) && token?.role !== 'admin') {
+      const signInUrl = new URL('/signin', req.url);
+      signInUrl.searchParams.set('callbackUrl', pathname);
+      return NextResponse.redirect(signInUrl);
+    }
+
+    if (isEmployeeRoute(req) && token?.role !== 'employee') {
+      const signInUrl = new URL('/signin', req.url);
+      signInUrl.searchParams.set('callbackUrl', pathname);
+      return NextResponse.redirect(signInUrl);
+    }
+
+    return NextResponse.next();
   },
   {
     callbacks: {
-      authorized: async ({ token }) => {
-        // If a user is authenticated, the token will be present
-        // and the user is authorized.
-        return !!token?.id;
-      },
+      authorized: async ({ token }) => !!token?.id,
+    },
+    pages: {
+      signIn: '/signin',
     },
   }
 );
@@ -30,7 +52,5 @@ export default function middleware(request: NextRequestWithAuth, event: NextFetc
 }
 
 export const config = {
-  // The following matcher runs middleware on all routes
-  // except static assets.
   matcher: ['/((?!.+\\.[\\w]+$|_next|api|trpc).*)', '/'],
 };

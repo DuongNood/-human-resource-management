@@ -1,139 +1,183 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import AdminSidebar from "@/components/Siderbar/app-sidebar";
-import HeaderNavBar from "@/components/Siderbar/headerNavBar";
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/Common/Card/card";
-import { stats } from "./constant";
-import { mockEmployees, departments } from "@/components/__mocks__/employeeData";
-import { useEmployee } from "./employee/useEmployee";
-import Loading from "@/components/Common/Loading/loading";
+import {
+  ChartBarIcon,
+  CheckCircleIcon,
+  UserGroupIcon,
+  XCircleIcon,
+} from '@heroicons/react/24/outline';
+import { useMemo, useState } from 'react';
+
+import AdminSidebar from '@/components/Siderbar/app-sidebar';
+import HeaderNavBar from '@/components/Siderbar/headerNavBar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/Common/Card/card';
+import Loading from '@/components/Common/Loading/loading';
+import { useEmployee } from './employee/useEmployee';
+
+const statConfig = [
+  {
+    title: 'Tổng Nhân Viên',
+    icon: UserGroupIcon,
+    color: 'from-emerald-500 to-teal-600',
+    bgColor: 'bg-emerald-500/10',
+    iconColor: 'text-emerald-600',
+  },
+  {
+    title: 'Đang Hoạt Động',
+    icon: CheckCircleIcon,
+    color: 'from-teal-500 to-cyan-600',
+    bgColor: 'bg-teal-500/10',
+    iconColor: 'text-teal-600',
+  },
+  {
+    title: 'Tạm Nghỉ',
+    icon: XCircleIcon,
+    color: 'from-rose-500 to-red-600',
+    bgColor: 'bg-rose-500/10',
+    iconColor: 'text-rose-600',
+  },
+  {
+    title: 'Tăng Trưởng',
+    icon: ChartBarIcon,
+    color: 'from-violet-500 to-purple-600',
+    bgColor: 'bg-violet-500/10',
+    iconColor: 'text-violet-600',
+  },
+];
 
 export default function AdminPage() {
   const [collapsed, setCollapsed] = useState(false);
-  const { employees, isError, isLoading, mutate } = useEmployee();
+  const { employees, isLoading } = useEmployee();
 
-  const statusCounts = (employees ?? []).reduce((acc: Record<string, number>, emp: any) => {
-    acc[emp.status] = (acc[emp.status] || 0) + 1;
-    return acc;
-  }, {});
-  const employeeCounts = employees?.length || 0;
-  const activeCount = statusCounts["true"] || 0;
-  const inactiveCount = statusCounts["false"] || 0;
+  const { statusCounts, departmentCounts, employeeCounts } = useMemo(() => {
+    const list = employees ?? [];
+    const status: Record<string, number> = {};
+    const dept: Record<string, number> = {};
+    list.forEach((emp: { status?: string; department?: string }) => {
+      status[emp.status ?? ''] = (status[emp.status ?? ''] || 0) + 1;
+      dept[emp.department ?? ''] = (dept[emp.department ?? ''] || 0) + 1;
+    });
+    return {
+      statusCounts: status,
+      departmentCounts: dept,
+      employeeCounts: list.length,
+    };
+  }, [employees]);
 
-  const departmentCounts = (employees ?? []).reduce((acc: Record<string, number>, emp: any) => {
-    acc[emp.department] = (acc[emp.department] || 0) + 1;
-    return acc;
-  }, {});
+  const activeCount = statusCounts['true'] || 0;
+  const inactiveCount = statusCounts['false'] || 0;
 
-  if (isLoading) {
-    return <Loading />;
-  }
-  const renderStatsCards = stats.map((item) => {
-    let value;
-
-    switch (item.title) {
-      case "Tổng Nhân Viên":
-        value = employeeCounts;
-        break;
-      case "Đang Hoạt Động":
-        value = activeCount;
-        break;
-      case "Tạm Nghỉ":
-        value = inactiveCount;
-        break;
-      case "Tăng Trưởng":
-        value = "12%";
-        break;
+  const getStatValue = (title: string) => {
+    switch (title) {
+      case 'Tổng Nhân Viên':
+        return employeeCounts;
+      case 'Đang Hoạt Động':
+        return activeCount;
+      case 'Tạm Nghỉ':
+        return inactiveCount;
+      case 'Tăng Trưởng':
+        return '12%';
       default:
-        value = 0;
+        return 0;
     }
+  };
 
-    return (
-      <Card
-        key={item.title}
-        className="shadow-card hover:shadow-card-hover transition-shadow"
-      >
-        <div className="p-6 flex flex-row items-center justify-between pb-2">
-          <div className="text-sm font-medium text-muted-foreground">
-            {item.title}
-          </div>
-          <div className={`p-2 rounded-lg ${item.color} bg-primary/10`}>
-            {item.icon}
-          </div>
-        </div>
-        <div className="p-6">
-          <div className="text-3xl font-bold">{value}</div>
-        </div>
-      </Card>
-    );
-  });
-
-
-  // const totalEmployees = mockEmployees.length;
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex h-screen items-center justify-center bg-gray-50">
+        <Loading />
+      </div>
+    );
   }
+
   return (
-    <div className="h-screen flex overflow-hidden">
-      {/* Sidebar */}
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
-      {/* Nội dung bên phải */}
       <div
-        className={`flex flex-col flex-1 transition-all duration-300 ${collapsed ? "ml-20" : "ml-64"
-          }`}
+        className={`flex flex-1 flex-col transition-all duration-300 ${
+          collapsed ? 'ml-20' : 'ml-64'
+        }`}
       >
-        {/* Header */}
-        <HeaderNavBar onToggleSidebar={() => setCollapsed(!collapsed)} />
+        <HeaderNavBar collapsed={collapsed} onToggleSidebar={() => setCollapsed(!collapsed)} />
 
-        {/* Nội dung chính */}
-        <main className="flex-1 overflow-y-auto mt-16 p-4 bg-gray-100">
-          <main className="p-6 space-y-8">
-            <div className="rounded-lg">
-              <h2 className="text-2xl font-bold mb-2">Dashboard</h2>
-              <p className="text-gray-600">Tổng quan hệ thống quản lý nhân viên</p>
+        <main className="flex-1 overflow-y-auto bg-gray-50 pb-8 pt-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="mb-8">
+              <h1 className="bg-gradient-to-r from-emerald-700 to-teal-600 bg-clip-text text-2xl font-bold text-transparent md:text-3xl">
+                Dashboard
+              </h1>
+              <p className="mt-1 text-gray-600">
+                Tổng quan hệ thống quản lý nhân viên
+              </p>
             </div>
 
-            {/* Thống kê nhanh */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {renderStatsCards}
+            <div className="mb-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {statConfig.map((item) => (
+                <Card
+                  key={item.title}
+                  className="overflow-hidden border-0 shadow-lg shadow-gray-200/50 transition-all hover:-translate-y-0.5 hover:shadow-xl"
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-500">
+                          {item.title}
+                        </p>
+                        <p className="mt-2 text-3xl font-bold text-gray-900">
+                          {getStatValue(item.title)}
+                        </p>
+                      </div>
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.bgColor}`}
+                      >
+                        <item.icon className={`h-6 w-6 ${item.iconColor}`} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* Tổng số nhân viên theo phòng ban */}
-              <Card className="shadow-card">
-                <CardHeader>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card className="overflow-hidden border-0 shadow-lg shadow-gray-200/50">
+                <CardHeader className="border-b border-gray-100 bg-white">
                   <CardTitle>Phân Bố Theo Phòng Ban</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
+                  <div className="max-h-64 space-y-3 overflow-y-auto pr-2">
                     {Object.entries(departmentCounts).map(([dept, count]) => (
-                      <div key={dept} className="flex items-center justify-between">
-                        <span className="text-sm font-medium">{dept}</span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold w-8 text-right">{count}</span>
-                        </div>
+                      <div
+                        key={dept}
+                        className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3"
+                      >
+                        <span className="font-medium text-gray-700">{dept}</span>
+                        <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-700">
+                          {count}
+                        </span>
                       </div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="shadow-card">
-                <CardHeader>
+              <Card className="overflow-hidden border-0 shadow-lg shadow-gray-200/50">
+                <CardHeader className="border-b border-gray-100 bg-white">
                   <CardTitle>Ngày nhân viên tham gia</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
-                    {employees?.map((emp: any) => (
-                      <div key={emp.id} className="flex items-center justify-between">
+                  <div className="max-h-64 space-y-3 overflow-y-auto pr-2">
+                    {employees?.map((emp: { id: string; name: string; position: string; joinDate: string }) => (
+                      <div
+                        key={emp.id}
+                        className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3"
+                      >
                         <div>
-                          <p className="text-sm font-medium">{emp.name}</p>
-                          <p className="text-xs text-muted-foreground">{emp.position}</p>
+                          <p className="font-medium text-gray-700">{emp.name}</p>
+                          <p className="text-sm text-gray-500">{emp.position}</p>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(emp.joinDate).toLocaleDateString("vi-VN")}
+                        <span className="text-sm text-gray-500">
+                          {new Date(emp.joinDate).toLocaleDateString('vi-VN')}
                         </span>
                       </div>
                     ))}
@@ -141,10 +185,9 @@ export default function AdminPage() {
                 </CardContent>
               </Card>
             </div>
-          </main>
+          </div>
         </main>
       </div>
     </div>
-
   );
 }

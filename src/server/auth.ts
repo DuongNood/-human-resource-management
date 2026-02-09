@@ -21,18 +21,25 @@ export const authConfig: AuthOptions = {
   },
   providers: [
     CredentialsProvider({
-      // The name to display on the sign in form (e.g. "Sign in with...")
       name: 'Credentials',
       credentials: {
         username: { label: 'Username', type: 'text', placeholder: 'paalamugan' },
         password: { label: 'Password', type: 'password' },
+        role: { label: 'Role', type: 'hidden' },
       },
       async authorize(credentials) {
         if (!credentials) {
           throw new Error('No credentials provided');
         }
 
-        const result = await api.auth.signIn({ credentials });
+        const role = credentials.role as 'admin' | 'employee';
+        const result = await api.auth.signIn({
+          credentials: {
+            username: credentials.username,
+            password: credentials.password,
+            role: role || 'employee',
+          },
+        });
 
         if (!result) {
           throw new Error('Invalid credentials');
@@ -41,6 +48,7 @@ export const authConfig: AuthOptions = {
         return {
           id: result.id,
           username: result.username,
+          role: result.role,
         };
       },
     }),
@@ -71,6 +79,7 @@ export const authConfig: AuthOptions = {
       if (user) {
         newToken.id = user.id;
         newToken.username = user.username;
+        newToken.role = user.role;
       }
 
       return newToken;
@@ -81,6 +90,7 @@ export const authConfig: AuthOptions = {
         newSession.user = {
           id: token.id,
           username: token.username,
+          role: token.role,
         };
       }
       return newSession;

@@ -9,7 +9,7 @@ import { useState } from "react";
 export default function AdminPage() {
   const [collapsed, setCollapsed] = useState(false);
   return (
-    <div className="h-screen flex overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       {/* Sidebar cố định bên trái */}
       <AdminSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
@@ -19,10 +19,10 @@ export default function AdminPage() {
           }`}
       >
         {/* Header cố định trên cùng */}
-        <HeaderNavBar onToggleSidebar={() => setCollapsed(!collapsed)} />
+        <HeaderNavBar collapsed={collapsed} onToggleSidebar={() => setCollapsed(!collapsed)} />
 
         {/* Content chỉ phần này cuộn được */}
-        <main className="flex-1 overflow-y-auto mt-16 p-4 bg-gray-100">
+        <main className="flex-1 overflow-y-auto bg-gray-50 pb-8 pt-20">
           <Employee />
         </main>
       </div>

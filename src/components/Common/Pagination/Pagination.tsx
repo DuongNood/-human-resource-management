@@ -1,6 +1,6 @@
-"use client";
-import React from "react";
-import { ArrowLeftOutlined, ArrowRightOutlined } from "@ant-design/icons";
+'use client';
+
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 interface PaginationProps {
   currentPage: number;
@@ -17,7 +17,7 @@ export default function Pagination({
 }: PaginationProps) {
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-  if (totalPages <= 1) return null; // Không hiển thị nếu chỉ có 1 trang
+  if (totalPages <= 1) return null;
 
   const handlePrev = () => {
     if (currentPage > 1) onPageChange(currentPage - 1);
@@ -27,12 +27,10 @@ export default function Pagination({
     if (currentPage < totalPages) onPageChange(currentPage + 1);
   };
 
-  // Sinh danh sách số trang hiển thị
   const getPageNumbers = () => {
     const pages = [];
     const start = Math.max(1, currentPage - 2);
     const end = Math.min(totalPages, currentPage + 2);
-
     for (let i = start; i <= end; i++) {
       pages.push(i);
     }
@@ -40,25 +38,29 @@ export default function Pagination({
   };
 
   return (
-    <div className="flex justify-center items-center gap-2 mt-6">
+    <div className="mt-6 flex items-center justify-center gap-2">
       <button
+        type="button"
         onClick={handlePrev}
         disabled={currentPage === 1}
-        className={`p-2 border rounded-lg hover:bg-gray-100 transition ${
-          currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
+        className={`rounded-xl border border-gray-300 p-2.5 transition-colors ${
+          currentPage === 1
+            ? 'cursor-not-allowed opacity-50'
+            : 'hover:bg-gray-100'
         }`}
       >
-        <ArrowLeftOutlined size={18} />
+        <ChevronLeftIcon className="h-5 w-5 text-gray-600" />
       </button>
 
       {getPageNumbers().map((page) => (
         <button
           key={page}
+          type="button"
           onClick={() => onPageChange(page)}
-          className={`px-3 py-1 rounded-lg border transition ${
+          className={`rounded-xl px-4 py-2 font-medium transition-colors ${
             currentPage === page
-              ? "bg-green-500 text-white border-green-500"
-              : "hover:bg-gray-100 border-gray-300"
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25'
+              : 'border border-gray-300 hover:bg-gray-50'
           }`}
         >
           {page}
@@ -66,13 +68,16 @@ export default function Pagination({
       ))}
 
       <button
+        type="button"
         onClick={handleNext}
         disabled={currentPage === totalPages}
-        className={`p-2 border rounded-lg hover:bg-gray-100 transition ${
-          currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""
+        className={`rounded-xl border border-gray-300 p-2.5 transition-colors ${
+          currentPage === totalPages
+            ? 'cursor-not-allowed opacity-50'
+            : 'hover:bg-gray-100'
         }`}
       >
-        <ArrowRightOutlined size={18} />
+        <ChevronRightIcon className="h-5 w-5 text-gray-600" />
       </button>
     </div>
   );

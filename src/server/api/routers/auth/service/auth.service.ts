@@ -23,6 +23,7 @@ class AuthService {
       return {
         id: crypto.randomUUID(),
         username: credentials.username,
+        role: credentials.role,
       };
     } catch (error: unknown) {
       if (error instanceof Error) {

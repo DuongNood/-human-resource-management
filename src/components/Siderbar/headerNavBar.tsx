@@ -1,30 +1,35 @@
-"use client";
+'use client';
 
-import { MenuOutlined, LogoutOutlined } from "@ant-design/icons";
-import { useRouter } from "next/navigation";
+import { ArrowRightOnRectangleIcon, Bars3Icon } from '@heroicons/react/24/outline';
+import { signOut } from 'next-auth/react';
 
-export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
-  const router = useRouter();
-  const handleLogout = () => {
-    localStorage.removeItem("userRole");
-    window.location.href = "/"; 
-  };
-
+export default function HeaderNavBar({
+  onToggleSidebar,
+  collapsed = false,
+}: {
+  onToggleSidebar: () => void;
+  collapsed?: boolean;
+}) {
   return (
-    <header className="fixed top-0 right-0 left-0 h-16 bg-white shadow flex items-center justify-between px-6 z-50">
-      {/* Nút thu gọn sidebar */}
+    <header
+      className={`fixed right-0 top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white/95 px-6 shadow-sm backdrop-blur-sm transition-all duration-300 ${
+        collapsed ? 'left-20' : 'left-64'
+      }`}
+    >
       <button
+        type="button"
         onClick={onToggleSidebar}
-        className="text-gray-700 hover:text-blue-500 transition-colors"
+        className="rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
       >
-        <MenuOutlined className="text-xl" />
+        <Bars3Icon className="h-6 w-6" />
       </button>
-      {/* Nút đăng xuất */}
+
       <button
-        onClick={() => router.push('/')}
-        className="flex items-center gap-2 text-gray-700 hover:text-red-500 transition-colors"
+        type="button"
+        onClick={() => signOut({ callbackUrl: '/' })}
+        className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-red-600"
       >
-        <LogoutOutlined className="text-lg" />
+        <ArrowRightOnRectangleIcon className="h-5 w-5" />
         <span className="hidden sm:inline">Đăng xuất</span>
       </button>
     </header>

@@ -9,16 +9,16 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 99%;
+    --foreground: 220 20% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 220 20% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --popover-foreground: 220 20% 14%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary-foreground: 220 20% 14%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 210 40% 96.1%;
@@ -66,4 +66,17 @@ body {
 
 a {
   text-decoration: none;
+}
+
+/* Auth & landing page utilities */
+@layer utilities {
+  .auth-card {
+    @apply relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 shadow-xl shadow-gray-200/50 backdrop-blur-sm transition-all duration-300;
+  }
+  .auth-card:hover {
+    @apply -translate-y-1 border-primary/30 shadow-2xl shadow-primary/10;
+  }
+  .glass-panel {
+    @apply rounded-2xl border border-white/20 bg-white/70 shadow-2xl backdrop-blur-xl;
+  }
 }

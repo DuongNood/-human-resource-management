@@ -9,6 +9,7 @@ import { AppConfig } from '@/constants/appConfig';
 import BaseLayout from '@/layouts/Base';
 import { cn } from '@/lib/cn';
 import { INTER, OPEN_SANS } from '@/lib/next-fonts';
+import { SessionProvider } from '@/providers/SessionProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { TRPCReactProvider } from '@/trpc/client';
 
@@ -46,10 +47,12 @@ const RootLayout: FC<PropsWithChildren> = async ({ children }) => {
     <html lang="en" className={fontClasses} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <TRPCReactProvider>
-          <ThemeProvider>
-            <NextTopLoader height={5} />
-            <BaseLayout>{children}</BaseLayout>
-          </ThemeProvider>
+          <SessionProvider>
+            <ThemeProvider>
+              <NextTopLoader height={5} />
+              <BaseLayout>{children}</BaseLayout>
+            </ThemeProvider>
+          </SessionProvider>
         </TRPCReactProvider>
       </body>
     </html>
